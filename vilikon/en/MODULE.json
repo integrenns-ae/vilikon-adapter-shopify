@@ -1,0 +1,713 @@
+{
+  "standard": "vilikon.modul/1",
+  "schluessel": "shopify",
+  "name": "Shopify",
+  "beschreibung": "Orders, picking list, stock, reports and marketing of your own Shopify store.",
+  "menue": {
+    "titel": "Picking list",
+    "symbol": "ClipboardList"
+  },
+  "rechte": [
+    {
+      "key": "orders",
+      "titel": "View Shopify orders",
+      "beschreibung": "May view orders, shipping addresses and the picking list.",
+      "sensibel": true
+    },
+    {
+      "key": "ship",
+      "titel": "Report Shopify shipments",
+      "beschreibung": "May propose to mark orders as shipped, enter tracking numbers and record the contents of bundles; each change only after approval.",
+      "sensibel": true
+    },
+    {
+      "key": "stock",
+      "titel": "View Shopify stock",
+      "beschreibung": "May view articles and stock.",
+      "sensibel": false
+    },
+    {
+      "key": "edit_stock",
+      "titel": "Change Shopify stock",
+      "beschreibung": "May propose stock changes; each only after approval.",
+      "sensibel": true
+    },
+    {
+      "key": "reports",
+      "titel": "Shopify revenue reports",
+      "beschreibung": "May evaluate revenue, taxes, refunds and fees and compare them with the bookkeeping.",
+      "sensibel": true
+    },
+    {
+      "key": "marketing",
+      "titel": "Shopify marketing",
+      "beschreibung": "May propose product texts and discount codes (each change only after approval) and keep drafts for campaigns.",
+      "sensibel": true
+    }
+  ],
+  "funktionen": [
+    {
+      "name": "shop_info",
+      "beschreibung": "Shows the store: name, currency, time zone, locations and permissions the app lacks.",
+      "recht": "stock",
+      "methode": "GET",
+      "pfad": "ki/shop",
+      "parameter": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "list_orders",
+      "beschreibung": "Shows orders, newest first. state: open (not completely shipped), unpaid or all.",
+      "recht": "orders",
+      "methode": "GET",
+      "pfad": "ki/orders",
+      "parameter": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "unpaid",
+              "all"
+            ]
+          },
+          "search": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_order",
+      "beschreibung": "Shows an order with articles and shipments. order is the order number without #. address adds name and shipping address, only when needed.",
+      "recht": "orders",
+      "methode": "GET",
+      "pfad": "ki/orders/{order}",
+      "parameter": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "string"
+          },
+          "address": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "order"
+        ]
+      }
+    },
+    {
+      "name": "picking_list",
+      "beschreibung": "Picking list: everything that can be packed now, added up per article (bundles broken into their single articles) and per order. text is ready to print.",
+      "recht": "orders",
+      "methode": "GET",
+      "pfad": "ki/picking-list",
+      "parameter": {
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": "string"
+          },
+          "paid_only": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "list_bundles",
+      "beschreibung": "Shows which contents are recorded for bundles.",
+      "recht": "orders",
+      "methode": "GET",
+      "pfad": "ki/bundles",
+      "parameter": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "set_bundle",
+      "beschreibung": "Records the contents of a bundle and replaces the previous ones. item: article number or id of the bundle. Each part has quantity and sku (an article of its own) or name, unit only for weight or measure (e.g. kg). An empty list removes the contents.",
+      "recht": "ship",
+      "methode": "PUT",
+      "pfad": "ki/bundles",
+      "parameter": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "type": "string"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "quantity": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "sku": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "item",
+          "parts"
+        ]
+      },
+      "freigabe": true
+    },
+    {
+      "name": "ship_order",
+      "beschreibung": "Marks an order as shipped, with items only a part of it. notify_customer: Shopify sends the customer the shipping e-mail. allow_unpaid only if an unpaid order goes out on purpose.",
+      "recht": "ship",
+      "methode": "POST",
+      "pfad": "ki/orders/{order}/ship",
+      "parameter": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "string"
+          },
+          "tracking_number": {
+            "type": "string"
+          },
+          "carrier": {
+            "type": "string"
+          },
+          "tracking_url": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sku": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "location": {
+            "type": "string"
+          },
+          "notify_customer": {
+            "type": "boolean"
+          },
+          "allow_unpaid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "order"
+        ]
+      },
+      "freigabe": true
+    },
+    {
+      "name": "set_tracking",
+      "beschreibung": "Adds or corrects the tracking number of a shipment already reported. shipment only if there are several.",
+      "recht": "ship",
+      "methode": "PUT",
+      "pfad": "ki/orders/{order}/tracking",
+      "parameter": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "string"
+          },
+          "tracking_number": {
+            "type": "string"
+          },
+          "carrier": {
+            "type": "string"
+          },
+          "tracking_url": {
+            "type": "string"
+          },
+          "shipment": {
+            "type": "string"
+          },
+          "notify_customer": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "order",
+          "tracking_number"
+        ]
+      },
+      "freigabe": true
+    },
+    {
+      "name": "list_stock",
+      "beschreibung": "Shows articles with stock per location. at_most keeps only articles with that many or fewer available.",
+      "recht": "stock",
+      "methode": "GET",
+      "pfad": "ki/stock",
+      "parameter": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string"
+          },
+          "at_most": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "name": "set_stock",
+      "beschreibung": "Sets the stock after a count. kind: on_hand (everything on the shelf, default) or available. expected is the stock so far; if it no longer holds at the approval, nothing changes.",
+      "recht": "edit_stock",
+      "methode": "PUT",
+      "pfad": "ki/stock",
+      "parameter": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "location": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "on_hand",
+              "available"
+            ]
+          },
+          "expected": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "item",
+          "quantity",
+          "expected"
+        ]
+      },
+      "freigabe": true
+    },
+    {
+      "name": "adjust_stock",
+      "beschreibung": "Books goods in or out (negative), e.g. 24 for a delivery with reason received.",
+      "recht": "edit_stock",
+      "methode": "POST",
+      "pfad": "ki/stock/adjust",
+      "parameter": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "type": "string"
+          },
+          "change": {
+            "type": "integer"
+          },
+          "location": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "correction",
+              "received",
+              "restock",
+              "damaged",
+              "shrinkage",
+              "promotion",
+              "quality_control"
+            ]
+          }
+        },
+        "required": [
+          "item",
+          "change"
+        ]
+      },
+      "freigabe": true
+    },
+    {
+      "name": "sales_report",
+      "beschreibung": "Revenue from start to end (YYYY-MM-DD, by default the last 30 days) by product, day, week or month. part counts quantities only, bundles broken up.",
+      "recht": "reports",
+      "methode": "GET",
+      "pfad": "ki/reports/sales",
+      "parameter": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "product",
+              "part",
+              "day",
+              "week",
+              "month"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "accounting_report",
+      "beschreibung": "Figures for the bookkeeping: sales and refunds per order, net and tax per tax rate, payment fees. details=false shows the totals only.",
+      "recht": "reports",
+      "methode": "GET",
+      "pfad": "ki/reports/accounting",
+      "parameter": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          },
+          "details": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "reconcile",
+      "beschreibung": "Compares the store with the bookkeeping. bookings: per invoice or voucher reference (text with the order number) and amount (gross, refunds negative). Shows what is missing or differs; changes nothing.",
+      "recht": "reports",
+      "methode": "POST",
+      "pfad": "ki/reports/reconcile",
+      "parameter": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          },
+          "bookings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "reference": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "bookings"
+        ]
+      }
+    },
+    {
+      "name": "list_products",
+      "beschreibung": "Shows products with state, price and tags.",
+      "recht": "marketing",
+      "methode": "GET",
+      "pfad": "ki/products",
+      "parameter": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_product",
+      "beschreibung": "Shows a product with all texts. before_last_change is the version before the last change made from here.",
+      "recht": "marketing",
+      "methode": "GET",
+      "pfad": "ki/products/{product}",
+      "parameter": {
+        "type": "object",
+        "properties": {
+          "product": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "product"
+        ]
+      }
+    },
+    {
+      "name": "update_product",
+      "beschreibung": "Changes the texts of a product; what is not named stays. tags replaces the whole list.",
+      "recht": "marketing",
+      "methode": "PUT",
+      "pfad": "ki/products/{product}",
+      "parameter": {
+        "type": "object",
+        "properties": {
+          "product": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description_html": {
+            "type": "string"
+          },
+          "seo_title": {
+            "type": "string"
+          },
+          "seo_description": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "product"
+        ]
+      },
+      "freigabe": true
+    },
+    {
+      "name": "list_discounts",
+      "beschreibung": "Shows discounts with codes, period and uses, newest first.",
+      "recht": "marketing",
+      "methode": "GET",
+      "pfad": "ki/discounts",
+      "parameter": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "name": "create_discount",
+      "beschreibung": "Sets up a discount code: either percent or amount, up to and including end (YYYY-MM-DD). products: ids, by default all. once_per_customer applies unless stated otherwise.",
+      "recht": "marketing",
+      "methode": "POST",
+      "pfad": "ki/discounts",
+      "parameter": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "percent": {
+            "type": "number"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "minimum_order": {
+            "type": "number"
+          },
+          "usage_limit": {
+            "type": "integer"
+          },
+          "once_per_customer": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "end"
+        ]
+      },
+      "freigabe": true
+    },
+    {
+      "name": "end_discount",
+      "beschreibung": "Ends a discount code right away. discount is the id from list_discounts.",
+      "recht": "marketing",
+      "methode": "POST",
+      "pfad": "ki/discounts/{discount}/end",
+      "parameter": {
+        "type": "object",
+        "properties": {
+          "discount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "discount"
+        ]
+      },
+      "freigabe": true
+    },
+    {
+      "name": "list_campaigns",
+      "beschreibung": "Shows the drafts for customer campaigns.",
+      "recht": "marketing",
+      "methode": "GET",
+      "pfad": "ki/campaigns",
+      "parameter": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "save_campaign",
+      "beschreibung": "Keeps the draft of a customer campaign, with id a new version. Nothing is sent.",
+      "recht": "marketing",
+      "methode": "POST",
+      "pfad": "ki/campaigns",
+      "parameter": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "newsletter",
+              "social",
+              "blog",
+              "shop",
+              "print"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "discount_code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    }
+  ],
+  "ereignisse": [
+    {
+      "art": "low_stock",
+      "titel": "Low stock",
+      "beschreibung": "Articles have newly reached the reorder level or fallen below it."
+    },
+    {
+      "art": "overdue_orders",
+      "titel": "Shipping overdue",
+      "beschreibung": "Paid orders have been waiting longer than set."
+    }
+  ],
+  "ereignisse_intervall_min": 60,
+  "karten": [
+    {
+      "titel": "Picking list",
+      "pfad": "ki/karte"
+    }
+  ],
+  "einstellungen": [
+    {
+      "name": "SHOPIFY_PAID_ONLY",
+      "art": "schalter",
+      "vorgabe": true,
+      "titel": "Pack paid orders only",
+      "beschreibung": "Off: open invoices and cash on delivery are on the picking list as well."
+    },
+    {
+      "name": "SHOPIFY_LOCATION",
+      "art": "text",
+      "vorgabe": "",
+      "titel": "Location",
+      "beschreibung": "Name as in Shopify. Leave empty if there is only one warehouse."
+    },
+    {
+      "name": "SHOPIFY_LOW_STOCK",
+      "art": "zahl",
+      "vorgabe": 0,
+      "min": 0,
+      "max": 10000,
+      "titel": "Reorder level",
+      "beschreibung": "Reports articles once only this many are available. 0 = off."
+    },
+    {
+      "name": "SHOPIFY_OVERDUE_DAYS",
+      "art": "zahl",
+      "vorgabe": 0,
+      "min": 0,
+      "max": 60,
+      "titel": "Shipping overdue after days",
+      "beschreibung": "Reports paid orders that wait longer. 0 = off."
+    },
+    {
+      "name": "SHOPIFY_BUNDLE_WORDS",
+      "art": "text",
+      "vorgabe": "Paket, Box, Set, Bundle",
+      "titel": "How to recognise bundles",
+      "beschreibung": "If an article name has such a word and no contents are recorded, the picking list says so."
+    }
+  ]
+}

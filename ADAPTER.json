@@ -1,0 +1,51 @@
+{
+  "standard": "vilikon.adapter/1",
+  "slug": "shopify",
+  "version": "0.1.0",
+  "build": "python3 -m venv .venv && .venv/bin/pip install -r requirements.txt .",
+  "start": ".venv/bin/python -m shopify_adapter serve",
+  "check": "ki/pruefen",
+  "languages": {
+    "en": {
+      "MODULE.json": "vilikon/en/MODULE.json",
+      "BRIEFING.md": "vilikon/en/BRIEFING.md"
+    }
+  },
+  "credentials": [
+    {
+      "name": "SHOPIFY_SHOP",
+      "label": {
+        "de": "Shop-Name bei Shopify",
+        "en": "Store name at Shopify"
+      },
+      "help": {
+        "de": "Der Name vor .myshopify.com, zum Beispiel muster-shop. Er steht in Shopify unter Einstellungen > Domains, nicht die eigene Internetadresse.",
+        "en": "The name in front of .myshopify.com, for example sample-store. Shopify shows it under Settings > Domains; it is not your own web address."
+      }
+    },
+    {
+      "name": "SHOPIFY_CLIENT_ID",
+      "label": {
+        "de": "Client-ID der App",
+        "en": "Client ID of the app"
+      },
+      "help": {
+        "de": "Im Shopify Dev Dashboard mit dem eigenen Shopify-Konto eine App anlegen, die Rechte aus der Anleitung eintragen und sie im Shop installieren. Die Client-ID steht dann unter Einstellungen.",
+        "en": "Create an app in the Shopify Dev Dashboard with your own Shopify account, enter the permissions from the guide and install it in the store. The client ID is then under Settings."
+      },
+      "url": "https://dev.shopify.com/dashboard/"
+    },
+    {
+      "name": "SHOPIFY_CLIENT_SECRET",
+      "label": {
+        "de": "Secret der App",
+        "en": "Client secret of the app"
+      },
+      "help": {
+        "de": "Steht direkt unter der Client-ID.",
+        "en": "It is right below the client ID."
+      },
+      "url": "https://dev.shopify.com/dashboard/"
+    }
+  ]
+}
